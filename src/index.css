@@ -1,0 +1,458 @@
+@import "tailwindcss";
+
+/* ============================================================
+   SWEEPCODE — DESIGN SYSTEM
+   Corporate-tech: dark navy chrome (header, hero, footer) around
+   light, airy content bands, with the logo's lime as the one accent.
+   ============================================================ */
+
+@theme {
+  /* — Dark surfaces — */
+  --color-night: #090c11;
+  --color-night-2: #0f141b;
+  --color-night-3: #171d27;
+
+  /* — Light surfaces / text — */
+  --color-ink: #0d1320;
+  --color-mist: #f5f7fa;
+
+  /* — Brand: lime sampled from the SweepCode logo (#c6fb32) — */
+  --color-brand-50: #f7ffdc;
+  --color-brand-100: #eeffb0;
+  --color-brand-300: #dffd7d;
+  --color-brand-400: #d2fc50;
+  --color-brand: #c6fb32;
+  --color-brand-600: #a6d61c;
+  --color-brand-800: #566f00;
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --shadow-card:
+    0 1px 2px rgb(13 19 32 / 0.04), 0 14px 32px -18px rgb(13 19 32 / 0.18);
+  --shadow-lift:
+    0 2px 4px rgb(13 19 32 / 0.05), 0 26px 48px -22px rgb(13 19 32 / 0.28);
+}
+
+/* ============================================================
+   THEME + TONES
+   Two layers. The THEME (`data-theme` on <html>, dark by default) decides
+   what every band looks like. The TONE a section asks for then picks a
+   shade of that theme:
+     light · mist · deep  — follow the theme (dark theme: three near-blacks,
+                            light theme: white / pale grey / cool grey)
+     dark                 — always dark (feature cards that stay dark)
+     brand                — always lime (stats band, CTA panel)
+   The logo is white-lettered, so the light theme swaps in a dark-lettered
+   version of it (see `.logo-for-*` below).
+
+   Components only read the semantic tokens below (heading / copy / subtle /
+   hairline / surface / accent …), so none of them contain theme logic.
+   ============================================================ */
+
+/* ── Dark theme (the default) ── */
+:root,
+.tone-light {
+  --c-page: #090c11;
+  --c-canvas: #0b1016;
+  --c-surface: #121922;
+  --c-heading: #ffffff;
+  --c-copy: #b4bdcc;
+  --c-subtle: #8590a3;
+  --c-hairline: rgb(255 255 255 / 0.1);
+  --c-accent: #c6fb32;
+  --c-accent-soft: rgb(198 251 50 / 0.12);
+  --c-field: #0b1017;
+  --c-node: #1a222d;
+  --c-glow: 0.2;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+.tone-mist {
+  --c-canvas: #0f151d;
+  --c-surface: #141c27;
+}
+
+.tone-deep {
+  --c-canvas: #090c11;
+  --c-surface: #0f141b;
+}
+
+/* ── Light theme ── */
+:root[data-theme="light"],
+:root[data-theme="light"] .tone-light {
+  --c-page: #ffffff;
+  --c-canvas: #ffffff;
+  --c-surface: #ffffff;
+  --c-heading: #0d1320;
+  --c-copy: #4b5565;
+  --c-subtle: #738094;
+  --c-hairline: #e3e7ed;
+  --c-accent: #566f00; /* olive — lime fails contrast as text on white */
+  --c-accent-soft: #eefbbd;
+  --c-field: #ffffff;
+  --c-node: #090c11;
+  --c-glow: 0.26;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .tone-mist {
+  --c-canvas: #f5f7fa;
+  --c-surface: #ffffff;
+}
+
+:root[data-theme="light"] .tone-deep {
+  --c-canvas: #edf1f5;
+  --c-surface: #ffffff;
+}
+
+/* ── Fixed tones: identical in both themes ── */
+.tone-dark {
+  --c-canvas: #090c11;
+  --c-surface: #0f141b;
+  --c-heading: #ffffff;
+  --c-copy: #b4bdcc;
+  --c-subtle: #8590a3;
+  --c-hairline: rgb(255 255 255 / 0.1);
+  --c-accent: #c6fb32;
+  --c-accent-soft: rgb(198 251 50 / 0.12);
+  --c-field: #0b1017;
+  --c-node: #1a222d;
+  --c-glow: 0.2;
+}
+
+.tone-brand {
+  --c-canvas: #c6fb32;
+  --c-surface: rgb(9 12 17 / 0.06);
+  --c-heading: #090c11;
+  --c-copy: rgb(9 12 17 / 0.76);
+  --c-subtle: rgb(9 12 17 / 0.6);
+  --c-hairline: rgb(9 12 17 / 0.16);
+  --c-accent: #090c11;
+  --c-accent-soft: rgb(9 12 17 / 0.08);
+}
+
+@theme inline {
+  --color-page: var(--c-page);
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-heading: var(--c-heading);
+  --color-copy: var(--c-copy);
+  --color-subtle: var(--c-subtle);
+  --color-hairline: var(--c-hairline);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-field: var(--c-field);
+  --color-node: var(--c-node);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    /* Keeps the page width identical whether or not the scrollbar is showing
+       (the intro locks scrolling) — the particle lettering is laid out from it. */
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  /* When the smooth-scroll engine is running it does the easing itself; the
+     browser's own would fight it. (Without it, e.g. for reduced motion, the
+     rule above is replaced by `auto` further down.) */
+  html.lenis {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    margin: 0;
+    background: var(--c-page);
+    color: var(--c-copy);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--c-heading);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: #c6fb32;
+    color: #090c11;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* ============================================================
+   TYPE SCALE
+   ============================================================ */
+
+@utility text-display {
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+@utility text-h1 {
+  font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+@utility text-h2 {
+  font-size: clamp(1.75rem, 1.25rem + 1.9vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 800;
+}
+
+@utility text-h3 {
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+@utility text-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--c-copy);
+}
+
+@utility text-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+/* The quiet mono caption: card indexes, footer headings, "On this page", fact
+   names. (text-eyebrow above is the accent line that sits over a section
+   heading.) */
+@utility text-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-subtle);
+}
+
+/* Emphasised word inside a heading: the theme's accent colour as plain text —
+   lime on the dark theme, the deeper green on the light one (lime text alone
+   would disappear on white). No marker or underline behind it. */
+.hl {
+  color: var(--c-accent);
+}
+
+/* ============================================================
+   DECOR
+   ============================================================ */
+
+/* Fine dot grid for dark bands — static, no glow, no motion. */
+.bg-dots {
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.08) 1px,
+    transparent 1.4px
+  );
+  background-size: 26px 26px;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@utility animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* ── Logo: white-lettered on the dark theme, dark-lettered on the light one ── */
+
+.logo-for-dark {
+  display: block;
+}
+
+.logo-for-light {
+  display: none;
+}
+
+:root[data-theme="light"] .logo-for-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .logo-for-light {
+  display: block;
+}
+
+/* ── Hero backdrop ─────────────────────────────────────────────────────────
+   Two slow lime glows. They animate `transform` only, so they stay on the
+   compositor and never repaint. */
+
+@keyframes glow-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 10%, 0) scale(1.18);
+  }
+}
+
+@keyframes glow-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-10%, -6%, 0) scale(0.92);
+  }
+}
+
+@utility animate-glow-a {
+  animation: glow-drift-a 16s ease-in-out infinite;
+}
+
+@utility animate-glow-b {
+  animation: glow-drift-b 20s ease-in-out infinite;
+}
+
+/* ── Marquee (tech strip) ──────────────────────────────────────────────── */
+
+@keyframes marquee-x {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-x 40s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ── Terminal caret ────────────────────────────────────────────────────── */
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility animate-caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+/* ── Spotlight: a lime glow that follows the cursor across a card. The
+   position comes from --mx / --my, written by lib/spotlight.js. ───────── */
+
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (hover: hover) {
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(198 251 50 / var(--c-glow, 0.26)),
+      transparent 68%
+    );
+    transition: opacity 0.35s ease;
+  }
+
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ── Theme switch cross-fade (View Transitions API, where available) ───── */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+/* ============================================================
+   ACCESSIBILITY — kill motion when asked
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
